@@ -13,8 +13,8 @@ check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 
 
-def levels(text, is_html=False, slides=False):
-    return {name: level for level, name, _, _ in check.evaluate(text, is_html, slides)}
+def levels(text, is_html=False, slides=False, plan=False):
+    return {name: level for level, name, _, _ in check.evaluate(text, is_html, slides, plan)}
 
 
 def failed(text, **kw):
@@ -97,6 +97,29 @@ class Regressions(unittest.TestCase):
     def test_works_claim_without_proof_warns(self):
         found = levels("# T\n\nAll 3 tests pass and it works as expected.\n")
         self.assertEqual(found["a works-claim has pasted proof or says 'not verified'"], "WARN")
+
+    def test_plan_without_not_doing_fails(self):
+        text = "# Plan\n\n## Smallest version\n\n1. Accept a folder. Verify: run on examples/.\n"
+        self.assertIn("plan has a 'Not doing' section", failed(text, plan=True))
+
+    def test_plan_steps_without_verify_fail(self):
+        text = ("# Plan\n\n## Smallest version\n\n1. Add folder support.\n2. Update the README.\n"
+                "\n## Not doing\n\n- Parallel runs, because folders are small.\n")
+        self.assertIn("each step says how to verify it", failed(text, plan=True))
+
+    def test_plan_speculative_machinery_warns_only_before_later(self):
+        text = ("# Plan\n\n## Smallest version\n\n1. Add a plugin registry. Verify: tests pass.\n"
+                "\n## Not doing\n\n- A reporter framework, because nobody asked.\n")
+        hits = {name: (lv, h) for lv, name, h, _ in check.evaluate(text, plan=True)}
+        level, found = hits["no speculative machinery before 'Later'"]
+        self.assertEqual(level, "WARN")
+        self.assertTrue(all("framework" not in f for f in found))
+
+    def test_lean_plan_passes(self):
+        text = ("# Check a whole folder\n\n## Smallest version\n\n"
+                "1. Accept a folder path in check.py. Verify: running it on examples/ prints one result per file.\n"
+                "\n## Not doing\n\n- A config file, because one flag is enough.\n")
+        self.assertEqual(failed(text, plan=True), set())
 
     def test_example_before_file_fails(self):
         before = (ROOT / "examples" / "build-recap" / "before.md").read_text(encoding="utf-8")

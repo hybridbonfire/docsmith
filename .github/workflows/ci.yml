@@ -21,3 +21,4 @@ jobs:
           python skills/docsmith/scripts/check.py skills/docsmith/SKILL.md
           python skills/docsmith/scripts/check.py README.md
           for f in examples/*/after.md; do python skills/docsmith/scripts/check.py "$f"; done
+          python skills/docsmith/scripts/check.py examples/feature-plan/after.md --plan

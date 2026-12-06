@@ -18,6 +18,25 @@ The same build notes, written up once without docsmith and once with it. Both fi
 
 A second example, a vendor decision memo, is in [examples/decision-memo](examples/decision-memo).
 
+## Plans that stay small
+
+Agents asked to plan a feature tend to design a bigger system than you asked for. docsmith plans deliver your request with the smallest change that fits the existing code. The rules adapt the [Karpathy-inspired coding guidelines](https://github.com/forrestchang/andrej-karpathy-skills) to planning:
+
+1. Restate the goal in your words, read the code it touches, and ask before guessing.
+2. Build a smallest version: about five steps, each with the files it touches and a verify check.
+3. Trace each step to your request. Good ideas that do not trace go under "Later" or "Not doing", each with a reason.
+4. Add no new dependency, abstraction, option or module unless a step cannot work without it, and say which step.
+5. Keep changes surgical. Problems noticed nearby are listed, not fixed.
+
+Same request, same repo, in [examples/feature-plan](examples/feature-plan):
+
+| | Before | After |
+|---|---|---|
+| Build steps | 7, plus a test list and CI changes | 3 |
+| New functions | 3 (`collect`, `check_one`, `main`) | 0, extends the existing `run()` |
+| Extras | Exit-code policy, error handling, folder pruning, an unrelated bug fix | Parked under "Later" and "Not doing" |
+| Plan check | Fails: no "Not doing" section | Clean |
+
 ## Install it for your tool
 
 The skill folder is [skills/docsmith](skills/docsmith). Tools that read skills use it directly. For other tools, use the matching single-file adapter in [adapters](adapters).
@@ -59,11 +78,12 @@ A short "when rules collide" list settles conflicts. The user's request wins, fa
 ```sh
 python skills/docsmith/scripts/check.py report.md
 python skills/docsmith/scripts/check.py deck.md --slides
+python skills/docsmith/scripts/check.py plan.md --plan
 ```
 
 It fails on a bold label on every bullet, rules between sections, dash connectors, and sentence-length headings. It also fails on wall paragraphs, tables of prose, inflated words, openers that announce the point, and slide-style reading pages.
 
-It warns on long sentences, too many tables, a works-claim with no proof, and heavy use of color. The patterns are simple, so read each hit before you change the text.
+It warns on long sentences, too many tables, a works-claim with no proof, and heavy use of color. With `--plan`, it also fails a plan with no "Not doing" section or unverifiable steps, and warns on speculative machinery before "Later". The patterns are simple, so read each hit before you change the text.
 
 ## Layout for long reading
 

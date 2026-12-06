@@ -1,7 +1,7 @@
 """Property checks for a docsmith artifact (.md or .html).
 
 Each check is one failure that was found and fixed while this skill was built.
-Usage: python check.py <file> [--slides]
+Usage: python check.py <file> [--slides] [--plan]
 Exit code 1 if any FAIL. WARN lines need a look, not always a fix.
 Stdlib only.
 """
@@ -124,7 +124,7 @@ def parse_html(text):
     return doc
 
 
-def evaluate(text, is_html=False, slides=False):
+def evaluate(text, is_html=False, slides=False, plan=False):
     """Return a list of (level, check_name, hits, why). level is PASS, WARN or FAIL."""
     doc = parse_html(text) if is_html else parse_md(text)
     slides = slides or sum(1 for _, h in doc["headings"] if re.match(r"slide\s*\d", h, re.I)) >= 3
@@ -207,12 +207,45 @@ def evaluate(text, is_html=False, slides=False):
         report("WARN", "colour is restrained (neutral surfaces, one accent)", [f"{len(fills)} coloured fills"] if len(fills) > 8 else [],
                "Use neutral surfaces. Keep extra hues for meaning, as small markers.")
 
+    # 11. Plans: smallest version first, every step verifiable, extras parked (plans.md).
+    if plan and not is_html:
+        out.extend(plan_checks(text, doc))
     return out
 
 
-def run(path, slides=False):
+SPECULATIVE = (r"\b(framework|plugin|pluggable|extensib\w*|future[- ]proof\w*|configurab\w*|registry|"
+               r"abstraction|base class|generic\w*|scalab\w*|strategy pattern|microservice\w*)\b")
+AFTER_STEPS = re.compile(r"later|not doing|out of scope|non-goals?|decision|open question|noticed|risk", re.I)
+VERIFY = re.compile(r"verif|check|test|done when|confirm|expect|prove|run ", re.I)
+
+
+def plan_checks(text, doc):
+    """Checks for a plan document. Returns (level, name, hits, why) tuples."""
+    out = []
+    heads = doc["headings"]
+    parked = [n for n, h in heads if re.search(r"not doing|out of scope|non-goals?|won'?t do", h, re.I)]
+    out.append(("FAIL" if not parked else "PASS", "plan has a 'Not doing' section",
+                ["no heading like 'Not doing' or 'Out of scope'"] if not parked else [],
+                "Park cut ideas with a reason, so they do not creep into the steps."))
+    cutoff = min([n for n, h in heads if AFTER_STEPS.search(h)] or [10 ** 9])
+    steps = [(n, t) for n, t in doc["steps"] if n < cutoff]
+    unverified = [f"line {n}: {t[:60]}..." for n, t in steps if not VERIFY.search(t)]
+    out.append(("FAIL" if steps and len(unverified) > len(steps) / 2 else ("WARN" if unverified else "PASS"),
+                "each step says how to verify it", unverified[:6], "Write: step, files touched, then 'verify: ...'."))
+    out.append(("WARN" if len(steps) > 7 else "PASS", "the smallest version has about 5 steps",
+                [f"{len(steps)} steps before 'Later' or 'Not doing'"] if len(steps) > 7 else [],
+                "Move anything the goal can ship without to 'Later'."))
+    lines = text.split("\n")
+    spec = [f"line {i + 1}: {m.group(0)}" for i, ln in enumerate(lines[:min(cutoff - 1, len(lines))])
+            for m in re.finditer(SPECULATIVE, ln, re.I)]
+    out.append(("WARN" if spec else "PASS", "no speculative machinery before 'Later'", spec[:6],
+                "Each new abstraction, option or dependency needs the requirement that forces it."))
+    return out
+
+
+def run(path, slides=False, plan=False):
     text = open(path, encoding="utf-8").read()
-    out = evaluate(text, path.lower().endswith((".html", ".htm")), slides)
+    out = evaluate(text, path.lower().endswith((".html", ".htm")), slides, plan)
     fails = sum(1 for lv, *_ in out if lv == "FAIL")
     warns = sum(1 for lv, *_ in out if lv == "WARN")
     for lv, name, hits, why in out:
@@ -231,4 +264,4 @@ if __name__ == "__main__":
         sys.exit(2)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.exit(run(sys.argv[1], "--slides" in sys.argv))
+    sys.exit(run(sys.argv[1], "--slides" in sys.argv, "--plan" in sys.argv))

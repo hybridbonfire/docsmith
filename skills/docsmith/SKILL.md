@@ -17,6 +17,7 @@ Complete: "After reading this, the reader can ___." Make it testable, such as "p
 |---|---|---|
 | Decide | Recommendation and decision wanted | Pyramid Principle: reasons with evidence, best alternative, what would change the call |
 | Approve a proposal | The user outcome | Working Backwards and Shape Up: success measure, scope in and out, time budget |
+| Approve a plan to change code | The goal in the user's words | The smallest change that fits the existing code: read [Plans](references/plans.md) first |
 | Do a task | What "done" looks like | Numbered steps, each with its expected result |
 | Understand why | The idea in two plain sentences | First principles: known facts, named assumptions, each cause in order, what changes if a condition changes |
 | Learn a skill | The skill and why it matters | Worked example: one real case start to end, then a changed case to predict |
@@ -57,7 +58,7 @@ For the layout of a long reading artifact you control, read [Reading design](ref
 
 ## 5. Check
 
-Run `python scripts/check.py <file>` on Markdown or HTML (`--slides` for a deck). Fix every FAIL and review every WARN. Then confirm:
+Run `python scripts/check.py <file>` on Markdown or HTML (`--slides` for a deck, `--plan` for a plan). Fix every FAIL and review every WARN. Then confirm:
 
 - [ ] The opening alone gives the point and the action wanted.
 - [ ] The headings in order tell the story.
@@ -73,5 +74,6 @@ Run `python scripts/check.py <file>` on Markdown or HTML (`--slides` for a deck)
 3. The point comes before the hook.
 4. Precision beats limits. Keep the exact term and the "because".
 5. Color and emphasis only carry meaning.
+6. In a plan, the user's request beats a better design. Extras go under "Later" or "Not doing".
 
 Sources, for changing this skill: [Rationale](references/why-these-rules.md).

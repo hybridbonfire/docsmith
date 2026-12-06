@@ -15,5 +15,6 @@
 | Sentence rules | [ASD-STE100](https://www.asd-ste100.org/) |
 | AI patterns | [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) |
 | Type and color | [Geist](https://vercel.com/geist/introduction) |
+| Plans: smallest version, trace each step, complexity only when forced, surgical changes | [Karpathy-inspired coding guidelines](https://github.com/forrestchang/andrej-karpathy-skills) |
 
 The checks in `scripts/check.py` and the layout rules come from design reviews of real artifacts while the skill was built. Rejected in those reviews: tables in most sections with sentence-length headings, a slide-style page, and a color per section. Chosen: a docs layout with restrained color.

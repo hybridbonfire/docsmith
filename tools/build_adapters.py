@@ -19,6 +19,7 @@ REPO = "https://github.com/hybridbonfire/docsmith"
 
 CHECK_LINE = re.compile(r"^Run `python scripts/check\.py <file>`.*$", re.M)
 READING_LINK = "read [Reading design](references/reading-design.md)"
+PLANS_LINK = "read [Plans](references/plans.md) first"
 RATIONALE_LINK = "[Rationale](references/why-these-rules.md)"
 
 CHECK_WITH_SCRIPT = (
@@ -40,12 +41,16 @@ def parts():
     desc = re.search(r"^description:\s*(.+)$", meta, re.M).group(1).strip()
     design = (SKILL / "references" / "reading-design.md").read_text(encoding="utf-8")
     design = re.sub(r"\A# Reading design\n", "## Appendix: Reading design\n", design)
-    return desc, body.strip(), design.strip()
+    plans = (SKILL / "references" / "plans.md").read_text(encoding="utf-8")
+    plans = re.sub(r"\A# Plans\n", "## Appendix: Plans\n", plans)
+    plans = plans.replace("python scripts/check.py", "python docsmith/scripts/check.py")
+    return desc, body.strip(), design.strip() + "\n\n" + plans.strip()
 
 
 def adapt(body, design, check_text, header):
     body = CHECK_LINE.sub(check_text, body)
     body = body.replace(READING_LINK, "use the Reading design appendix at the end")
+    body = body.replace(PLANS_LINK, "read the Plans appendix at the end first")
     body = body.replace(RATIONALE_LINK, f"[Rationale]({REPO}/blob/main/skills/docsmith/references/why-these-rules.md)")
     body = body.replace("Run `humanizer` in embedded mode if available.", "")
     body = re.sub(r"[ \t]+\n", "\n", body)
