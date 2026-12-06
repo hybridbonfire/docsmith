@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests for the checker
+        run: python -m unittest discover tests -v
+      - name: Adapters match the skill
+        run: python tools/build_adapters.py --check
+      - name: Skill and examples pass the checker
+        run: |
+          python skills/docsmith/scripts/check.py skills/docsmith/SKILL.md
+          python skills/docsmith/scripts/check.py README.md
+          for f in examples/*/after.md; do python skills/docsmith/scripts/check.py "$f"; done
