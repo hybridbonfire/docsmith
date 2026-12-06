@@ -82,7 +82,7 @@ python tools/build_adapters.py
 python -m unittest discover tests
 ```
 
-The CI workflow in `tools/ci.yml` runs the same checks. To turn it on, copy it to `.github/workflows/ci.yml`. When you find a new failure in real output, add a check to `check.py` and a test that pins it.
+CI runs the same checks on every push and fails if the adapters are out of date or a test fails. When you find a new failure in real output, add a check to `check.py` and a test that pins it.
 
 ## License
 
